@@ -124,6 +124,32 @@ button.item:active{border-radius:34px;scale:.97}
 #set input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin-top:10px;border-radius:16px;touch-action:none;background:linear-gradient(90deg,var(--accent) var(--v),#0b121599 var(--v))}
 #set input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:56px;border-radius:4px;background:var(--text)}
 #set input::-moz-range-thumb{width:6px;height:56px;border:0;border-radius:4px;background:var(--text)}
+.ab-hero{display:grid;justify-items:center;text-align:center;padding:8px 0 22px;gap:4px;position:relative}
+.ab-shape{position:relative;width:132px;height:132px;margin:6px 0 14px;display:grid;place-items:center;color:var(--ink);font:700 58px/1 'Space Grotesk',sans-serif;background:none;border-radius:0}
+.ab-shape::before,.ab-shape::after{content:"";position:absolute;inset:0;clip-path:var(--cookie);background:var(--accent)}
+.ab-shape::after{inset:-16px;background:var(--accent);opacity:.16;animation:abspin 18s linear infinite reverse}
+.ab-shape::before{animation:abmorph 7s var(--spring) infinite}
+.ab-shape span{position:relative;z-index:1}
+@keyframes abmorph{0%,35%{clip-path:var(--cookie);rotate:0deg}55%,85%{clip-path:var(--circle);rotate:90deg;scale:.94}100%{clip-path:var(--cookie);rotate:180deg}}
+@keyframes abspin{to{rotate:360deg}}
+.ab-hero h2{font:700 34px/1.05 'Space Grotesk',sans-serif;color:var(--accent);letter-spacing:-1px;margin:0}
+.ab-hero p{margin:0;color:#94A3B8;font-size:14px}
+.ab-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ab-chips span{font-size:12px;font-weight:600;padding:6px 12px;border-radius:12px;background:var(--surf);color:var(--text)}
+.ab-chips span:first-child{background:var(--accent);color:var(--ink);border-radius:20px}
+.ab-tiles{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:16px}
+.ab-tile{background:var(--surf);padding:16px 18px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;border-radius:8px;transition:border-radius .35s var(--spring)}
+.ab-tile:nth-child(1){border-top-left-radius:30px}.ab-tile:nth-child(2){border-top-right-radius:30px}
+.ab-tile:nth-child(3){border-bottom-left-radius:30px}.ab-tile:nth-child(4){border-bottom-right-radius:30px}
+.ab-tile b{font:700 26px/1 'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.ab-tile small{font-size:13px;color:#94A3B8}
+.ab-tile.hot{background:var(--accent);color:var(--ink)}.ab-tile.hot small{color:var(--ink);opacity:.7}
+.ab-tile svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.item[data-copy] .hint{font-size:12px;color:var(--accent);flex-shrink:0;opacity:.0;transition:opacity .2s}
+.item[data-copy].copied{background:var(--accent);color:var(--ink);border-radius:30px}
+.item[data-copy].copied small{color:var(--ink)}
+.item[data-copy].copied .hint{opacity:1;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.ab-shape::before,.ab-shape::after{animation:none}}
 .colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .colors button{flex:1;height:48px;border-radius:14px;transition:all .4s var(--spring)}
 .colors [aria-pressed=true]{flex:1.8;border-radius:30px}
@@ -630,7 +656,14 @@ const pages={
  'Sound':()=>group(slider('media','Media volume'),slider('ring','Ring volume'),toggle('haptics','Haptic feedback')),
  'Battery':()=>group(info('Battery level','76% (sample value)'),toggle('saver','Battery saver')),
  'Language':()=>group(...[['en','English (US)'],['pt','Português (Brasil)'],['es','Español']].map(([c,n])=>`<button class="item" role="radio" aria-checked="${(prefs.lang||'en')===c}" data-lang="${c}"><span>${n}</span></button>`)),
- 'About phone':()=>group(info('Software','StatosUI'),info('Device','Moto G200 5G'),info('Codename','xpeng'),info('Base','Powered by Android'))+'<button class="item" data-restart style="border-radius:30px;justify-content:center">Run setup again</button>'
+ 'About phone':()=>{
+  const row=(a,b)=>`<button class="item" data-copy="${b}"><span>${a}<small>${b}</small></span><span class="hint">Copied</span></button>`;
+  const tile=(v,l,d,hot)=>`<div class="ab-tile${hot?' hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span><b>${v}</b><br><small>${l}</small></span></div>`;
+  return `<div class="ab-hero"><button class="ab-shape" data-spin aria-label="StatosUI logo"><span>S</span></button><h2>StatosUI</h2><p>Moto G200 5G</p><div class="ab-chips"><span>Android base</span><span>Concept build</span><span>xpeng</span></div></div>`
+  +`<div class="ab-tiles">${tile('SD 888+','Processor','M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M7 6h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0 01-1-1V7a1 1 0 011-1zM10 10h4v4h-4z',1)}${tile('8 GB','Memory','M4 8h16v8H4zM8 8v8M12 8v8M16 8v8')}${tile('128 GB','Storage','M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7')}${tile('144 Hz','6.8\u2033 display','M5 3h14a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zM10 18h4')}</div>`
+  +group(row('Software','StatosUI 1.0 concept'),row('Device','Moto G200 5G'),row('Codename','xpeng'),row('Base','Powered by Android'),row('Build number','STATOS.261128.001'))
+  +'<button class="item" data-restart style="border-radius:30px;justify-content:center">Run setup again</button>';
+ }
 };
 function settings(p,dir){
  page=p;const el=$('set');
@@ -641,6 +674,8 @@ function settings(p,dir){
 $('appview').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if('restart' in b.dataset){startSetup();return}
+ if('spin' in b.dataset){if(!still)b.animate([{rotate:'0deg',scale:1},{rotate:'200deg',scale:.8,offset:.4},{rotate:'360deg',scale:1}],{duration:700,easing:'cubic-bezier(.34,1.4,.64,1)'});return}
+ if(b.dataset.copy!==undefined){try{navigator.clipboard.writeText(b.dataset.copy).catch(()=>{})}catch(_){}b.classList.add('copied');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('copied'),1200);return}
  if(b.dataset.lang){applyLang(b.dataset.lang);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));return}
  const {page:p,pref,color,stylePick}=b.dataset;
  if(b.id==='try'){showRecents();return}
