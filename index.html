@@ -221,6 +221,8 @@ button.item:active{border-radius:34px;scale:.97}
 #lock{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;padding:52px 22px 26px;background:radial-gradient(circle at 20% 18%,#5cc8d744,transparent 50%),radial-gradient(circle at 85% 60%,#2d829444,transparent 55%),#0c1116;touch-action:none;visibility:hidden;opacity:0;transform:scale(1.06);transition:opacity .35s,visibility .4s,transform .45s cubic-bezier(.2,.8,.2,1)}
 #lock.on{visibility:visible;opacity:1;transform:none}
 .lk-main{flex:1;display:flex;flex-direction:column;align-items:center;transition:transform .45s var(--spring),opacity .3s}
+#lock.leaving:not(.pin) .lk-main{transform:translateY(-90px);opacity:0}
+#lock.leaving #pin{transform:scale(.96)}
 #lock.pin .lk-main{transform:translateY(-60px) scale(.9);opacity:0;pointer-events:none}
 #lock.wake .lk-main>*{animation:introUp .6s var(--spring) backwards;animation-delay:calc(var(--i,0)*60ms)}
 .lk-lock{width:22px;height:22px;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round}
@@ -254,9 +256,10 @@ button.item:active{border-radius:34px;scale:.97}
 .pin-dots.ok i{border-radius:50%;transform:scale(1.3)}
 @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 .pin-keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px;margin-top:22px}
-.pin-keys button{height:76px;border-radius:50%;background:#ffffff12;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 30px/1 'Space Grotesk',sans-serif;transition:border-radius .3s var(--spring),background .15s,color .15s}
+.pin-keys button{height:76px;border-radius:38px;background:#ffffff12;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 30px/1 'Space Grotesk',sans-serif;transition:border-radius .5s var(--spring),transform .5s var(--spring),background .35s,color .35s;touch-action:manipulation}
 .pin-keys button small{font:700 9px 'Plus Jakarta Sans',sans-serif;letter-spacing:1.5px;opacity:.55;margin-top:3px;height:9px}
-.pin-keys button:active{border-radius:26px;background:var(--accent);color:var(--ink)}
+.pin-keys button.down{border-radius:22px;transform:scale(.92);background:var(--accent);color:var(--ink);transition:border-radius .12s ease-out,transform .12s ease-out,background .08s,color .08s}
+.pin-keys .tx.down{background:#ffffff1a;color:var(--text)}
 .pin-keys .tx{background:none;font:700 14px 'Plus Jakarta Sans',sans-serif}
 @media(prefers-reduced-motion:reduce){#lock *,#aod *{animation:none!important}}
 
@@ -749,7 +752,7 @@ function lkTick(){const d=new Date(),h=d.toLocaleTimeString(LC(),{hour:'2-digit'
 lkTick();setInterval(lkTick,10000);
 function statusTap(){const n=performance.now();if(n-stT<320){clearTimeout(stTimer);stT=0;sleep();return}stT=n;stTimer=setTimeout(openShade,260)}
 function sleep(){closeShade();$('power').classList.remove('open');show('home');lkTick();
- L.classList.remove('pin','wake');L.classList.add('on');pinReset();A.className='on';A.focus()}
+ clearTimeout(L._done);L.classList.remove('pin','wake','leaving');L.classList.add('on');pinReset();A.className='on';A.focus()}
 function wake(){
  if(!A.classList.contains('amb')){lkTick();A.classList.add('amb');return}
  A.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>{A.className=''};
@@ -757,7 +760,8 @@ function wake(){
 }
 A.onclick=wake;A.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wake()}};
 function unlock(){
- L.classList.remove('on','pin','wake');pinReset();
+ clearTimeout(L._done);L.classList.add('leaving');L.classList.remove('on');
+ L._done=setTimeout(()=>{L.classList.remove('pin','wake','leaving');pinReset()},500);
  ['clock','date','favs'].forEach((id,i)=>$(id).animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:500,delay:60*i,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
  $('dock').animate([{transform:'translateY(140%)'},{transform:'none'}],{duration:550,delay:120,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
 }
@@ -783,8 +787,12 @@ function pinKey(k){
    setTimeout(()=>{pinBuf='';$('pinDots').classList.remove('err');paintDots()},700)}
  },150);
 }
-$('pinKeys').onclick=e=>{const b=e.target.closest('button');if(b)pinKey(b.dataset.d??b.dataset.k)};
-addEventListener('keydown',e=>{if(!L.classList.contains('pin'))return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape')pinKey('cancel')});
+const keyDown=b=>{if(!b)return;clearTimeout(b._up);b.classList.add('down');b._t=performance.now()};
+const keyUp=b=>{if(!b||!b.classList.contains('down'))return;const wait=Math.max(0,130-(performance.now()-b._t));b._up=setTimeout(()=>b.classList.remove('down'),wait)};
+$('pinKeys').onpointerdown=e=>{const b=e.target.closest('button');keyDown(b);if(b)b.setPointerCapture?.(e.pointerId)};
+$('pinKeys').onpointerup=$('pinKeys').onpointercancel=e=>keyUp(e.target.closest('button'));
+$('pinKeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.classList.contains('down')){keyDown(b);keyUp(b)}pinKey(b.dataset.d??b.dataset.k)};
+addEventListener('keydown',e=>{if(!L.classList.contains('pin'))return;if(/^[0-9]$/.test(e.key)){const b=$('pinKeys').querySelector(`[data-d="${e.key}"]`);keyDown(b);keyUp(b);pinKey(e.key)}else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape')pinKey('cancel')});
 
 // ---- fullscreen: button on desktop, first tap on phones (also from inside the setup/QS frames) ----
 const fsEl=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
