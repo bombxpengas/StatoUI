@@ -2,7 +2,7 @@
 
 Interactive prototype of the StatosUI custom ROM interface: boot animation, setup wizard, launcher, Quick Settings, ambient display, lock screen and PIN entry.
 
-**Live demo:** https://bombxpengas.github.io/StatoUI/
+**Live demo:** https://YOUR-USERNAME.github.io/StatosUI/
 
 ## Try it
 - Finish setup, then swipe up on "You're all set" to reach the launcher.
