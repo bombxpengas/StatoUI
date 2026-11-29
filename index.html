@@ -669,6 +669,7 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 #dps{position:absolute;inset:0;z-index:5;background:#0a0e1266;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
 #dps.on{opacity:1;visibility:visible;pointer-events:auto;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #dp{position:absolute;left:10px;right:10px;bottom:28px;z-index:6;display:flex;flex-direction:column;gap:10px;padding:10px 20px 24px;border-radius:34px;background:#141b22f2;box-shadow:inset 0 1px #ffffff1f,0 24px 60px -12px #000c;translate:0 115%;visibility:hidden;transition:translate .5s var(--spring),visibility .5s}
+#dp{touch-action:none}#dpm{touch-action:pan-y}
 #dp.on{translate:0 0;visibility:visible;backdrop-filter:blur(36px) saturate(160%);-webkit-backdrop-filter:blur(36px) saturate(160%)}
 .dp-grab{height:22px;display:grid;place-items:center;flex:none}
 .dp-grab::after{content:"";width:44px;height:5px;border-radius:5px;background:#ffffff66}
@@ -2121,6 +2122,29 @@ ACT.cend=()=>{const c=AP.call;if(!c)return;clearInterval(AP.cv);clearTimeout(AP.
  $('pcs')&&($('pcs').textContent='Call ended');el.classList.add('end');
  setTimeout(()=>{el.classList.remove('on','end');setTimeout(()=>{if(!AP.call)el.innerHTML=''},500)},900);
  apMsg(dur?`Call ended · ${pt(dur)}`:'Call cancelled')};
+// drag the keypad sheet down to close: it follows the finger, scrim fades with it, release springs back or flings away
+(()=>{let g=null;const rub=x=>28*(1-1/(x/28*.9+1));
+ $('appview').addEventListener('click',e=>{if(AP.dpSup&&e.target.closest&&e.target.closest('#dp')){e.stopPropagation();e.preventDefault()}},true);
+ $('appview').addEventListener('pointerdown',e=>{
+  if(!AP.dpOpen||!e.isPrimary||e.button>0||!e.target.closest('#dp')||e.target.closest('#dpm'))return;
+  const d=$('dp');g={id:e.pointerId,y0:e.clientY,ly:e.clientY,lt:e.timeStamp,vy:0,pos:0,on:false,k:d.getBoundingClientRect().height/d.offsetHeight||1}});
+ addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id)return;
+  const dy=(e.clientY-g.y0)/g.k,d=$('dp'),sc=$('dps');
+  if(!g.on){if(Math.abs(dy)<8)return;g.on=true;AP.dpSup=1;d.style.transition='none';sc.style.transition='none';try{d.setPointerCapture(e.pointerId)}catch(_){}}
+  const dt=Math.max(1,e.timeStamp-g.lt);g.vy=g.vy*.6+((e.clientY-g.ly)/g.k/dt)*.4;g.ly=e.clientY;g.lt=e.timeStamp;
+  g.pos=dy>=0?dy:-rub(-dy);
+  d.style.translate='0 '+g.pos.toFixed(1)+'px';
+  sc.style.opacity=Math.max(0,1-g.pos/(d.offsetHeight*.9)).toFixed(3)});
+ const end=e=>{
+  if(!g||e.pointerId!==g.id)return;const m=g;g=null;if(!m.on)return;
+  setTimeout(()=>AP.dpSup=0,60);
+  const d=$('dp'),sc=$('dps'),fling=m.pos>10&&m.vy>.5,close=e.type==='pointerup'&&(m.pos>d.offsetHeight*.28||fling);
+  d.style.transition=close?'translate .38s cubic-bezier(.2,.8,.2,1),visibility .38s':'';sc.style.transition='';
+  void d.offsetWidth;d.style.translate='';sc.style.opacity='';
+  if(close)ACT.dpclose();
+  if(close)setTimeout(()=>{d.style.transition=''},420);};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end)})();
 // Back: close call keypad, then call screen guard, keypad sheet, search
 const pcBack=()=>{if(view==='app'&&current==='Music'&&$('mart')&&$('mart').classList.contains('on')){ACT.tclose();return 1}if(view!=='app'||current!=='Phone')return 0;if(AP.call){if(AP.call.dt){AP.call.dt=0;callRender()}return 1}if(AP.dpOpen){ACT.dpclose();return 1}if(AP.ps){ACT.psx();return 1}return 0};
 addEventListener('keydown',e=>{if(!AP.dpOpen||AP.call||view!=='app'||current!=='Phone'||e.ctrlKey||e.metaKey||e.altKey)return;
