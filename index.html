@@ -586,6 +586,27 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 .ap-bar{height:16px;border-radius:8px;background:#ffffff14;display:flex;gap:3px;overflow:hidden}.ap-bar i{display:block;height:100%;background:hsl(var(--h) 50% 70%);border-radius:4px;transform-origin:left;animation:apgrow .8s var(--spring) backwards}
 .ap-bar i:first-child{border-radius:8px 4px 4px 8px}.ap-bar i:last-child{border-radius:4px 8px 8px 4px}
 .ap-viz{align-self:center;width:300px;height:300px;max-width:100%;flex:none}
+/* system keyboard */
+#kb{position:absolute;left:0;right:0;bottom:0;z-index:55;padding:4px 6px 28px;background:#161C22;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px #0009,inset 0 1px #ffffff14;touch-action:none;user-select:none;-webkit-user-select:none;transform:translateY(104%);visibility:hidden;transition:transform .5s var(--spring),visibility 0s .5s}
+#kb.on{transform:none;visibility:visible;transition:transform .5s var(--spring),visibility 0s}
+.kb-bar{display:flex;align-items:center;justify-content:center;height:30px;position:relative}
+.kb-grab{width:36px;height:4px;border-radius:2px;background:#ffffff26}
+.kb-hide{position:absolute;right:4px;top:0;width:46px;height:30px;border-radius:15px;display:grid;place-items:center;color:#94A3B8;transition:border-radius .3s var(--spring),background .15s}
+.kb-hide.pr{border-radius:8px;background:#ffffff14}
+.kb-hide svg,.kk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.kr{display:flex;gap:6px;margin-bottom:6px}
+.kr i{display:block}
+.kk{flex:1;height:50px;min-width:0;padding:0;border-radius:15px;background:var(--surf);color:var(--text);font:600 20px 'Plus Jakarta Sans',sans-serif;display:grid;place-items:center;transition:border-radius .3s var(--spring),scale .3s var(--spring),background .15s,color .15s}
+.kk.fn{background:#2a3540;font-size:15px}
+.kk.fn svg{width:23px;height:23px}
+.kk.fn.on{background:#3a4a58;color:var(--accent)}.kk.fn.lock{background:var(--accent);color:var(--ink)}
+.kk.fn.on svg path,.kk.fn.lock svg path{fill:currentColor}
+.kk.en{background:var(--accent);color:var(--ink);border-radius:25px;font-size:15px;font-weight:700}
+.kk.pr{border-radius:25px;scale:.92;background:var(--accent);color:var(--ink)}
+.kb-pop{position:absolute;width:54px;height:62px;display:grid;place-items:center;font:700 28px 'Space Grotesk',sans-serif;background:var(--accent);color:var(--ink);border-radius:22px;pointer-events:none;opacity:0;scale:.6;transition:opacity .08s,scale .28s var(--spring)}
+.kb-pop.on{opacity:1;scale:1}
+.phone.kb-open #appview,.phone.kb-open #drawer{padding-bottom:calc(var(--kbh,300px) + 8px)}
+.phone.kb-open #apw{padding-bottom:calc(var(--kbh,300px) + 20px)}
 @keyframes apgrow{from{transform:scaleX(0)}}
 .ap-fi{width:44px;height:44px;border-radius:15px;background:#ffffff12;color:var(--accent);display:grid;place-items:center;flex:none}
 /* music */
@@ -616,7 +637,8 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 .ap-dsp{display:flex;align-items:center;justify-content:center;height:84px;flex:none;position:relative;padding:0 56px}
 .ap-dsp #pnum{font:600 40px/1 'Space Grotesk',sans-serif;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;min-height:44px;text-align:center}
 .ap-dsp.empty #pnum::before{content:"Enter number";font:600 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;color:#64748B}
-.ap-dback{position:absolute;right:0;width:48px;height:48px;border-radius:18px;background:var(--surf);display:grid;place-items:center;transform:scale(.4);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .2s,border-radius .35s var(--spring)}
+.ap-dback svg{width:25px;height:25px}
+.ap-dback{position:absolute;right:0;width:52px;height:52px;border-radius:20px;background:var(--surf);display:grid;place-items:center;transform:scale(.4);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .2s,border-radius .35s var(--spring)}
 .ap-dsp:not(.empty) .ap-dback{transform:none;opacity:1;pointer-events:auto}
 .ap-dback.pr{border-radius:50%;transform:scale(.88)!important}
 .ap-pad{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px;flex:1;min-height:0}
@@ -809,6 +831,7 @@ function pick(g,instant){
  tab=g;tabSlider.go(keys.indexOf(g),instant);filter();
 }
 function show(v){
+ try{kbHide(true)}catch(_){}
  const prev=view;view=v;
  $('appview').getAnimations().forEach(a=>a.cancel());
  $('drawer').classList.toggle('open',v==='drawer');
@@ -1588,7 +1611,7 @@ const ZONE=80;
 let swallow=false;
 phone.addEventListener('pointerdown',e=>{
  swallow=false;edge=null;
- if(view==='home'||!e.isPrimary||phone.matches('.buttons,.shaded')||e.target.closest('#handle,#tabs,.ap-tabs,input[type=range]'))return;
+ if(view==='home'||!e.isPrimary||phone.matches('.buttons,.shaded')||e.target.closest('#handle,#tabs,.ap-tabs,#kb,input[type=range]'))return;
  const r=phone.getBoundingClientRect(),x=e.clientX-r.left;
  if(x>ZONE&&x<r.width-ZONE)return;
  edge={x:e.clientX,y:e.clientY,top:e.clientY-r.top,left:x<=ZONE,d:0,on:false};
@@ -1873,7 +1896,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('power').classList.contain
 // ===== App interfaces: Phone, Messages, Browser, Camera, Photos, Clock, Calendar, Files, Music, Notes, Calculator =====
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const ico=(d,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const AI={back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4',more:'M12 6h.01M12 12h.01M12 18h.01',phone:'M6 4h3l2 5-2 1.5a11 11 0 0 0 4.5 4.5L15 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2',del:'M9 6h11v12H9l-5-6zM12.5 9.5l5 5M17.5 9.5l-5 5',send:'M4 12L20 4l-6 16-3-7z',play:'M8 5.5v13l10.5-6.5z',pause:'M8 5v14M16 5v14',prev:'M6 5v14M18 6v12L9 12z',next:'M18 5v14M6 6v12l9-6z',flash:'M13 3L5 14h6l-1 7 8-11h-6z',flip:'M4 9h13l-3-3M20 15H7l3 3',timer:'M12 8v5l3 2M9 3h6M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16',shuf:'M4 7h4l8 10h4M4 17h4l3-4M13 11l3-4h4M18 5l2 2-2 2M18 15l2 2-2 2',rep:'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4',tabs:'M5 5h14v14H5z',folder:'M3 6h7l2 3h9v10H3z',file:'M6 3h8l4 4v14H6zM14 3v4h4',img:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4',vid:'M4 6h12v12H4zM16 10l5-3v10l-5-3',mus:'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',doc:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',dl:'M12 4v11M7 11l5 5 5-5M5 20h14',go:'M5 12h14M13 6l6 6-6 6',inn:'M7 7l10 10M17 17H9M17 17V9',out:'M17 7L7 17M7 17h8M7 17V9',miss:'M17 7L7 17M7 7h8M7 7v8',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'};
+const AI={back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4',more:'M12 6h.01M12 12h.01M12 18h.01',phone:'M6 4h3l2 5-2 1.5a11 11 0 0 0 4.5 4.5L15 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2',del:'M9.2 5.5h9.3A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5H9.2a2 2 0 0 1-1.5-.7L3.4 12.9a1.3 1.3 0 0 1 0-1.8L7.7 6.2a2 2 0 0 1 1.5-.7zM12.6 9.6l4.8 4.8M17.4 9.6l-4.8 4.8',send:'M4 12L20 4l-6 16-3-7z',play:'M8 5.5v13l10.5-6.5z',pause:'M8 5v14M16 5v14',prev:'M6 5v14M18 6v12L9 12z',next:'M18 5v14M6 6v12l9-6z',flash:'M13 3L5 14h6l-1 7 8-11h-6z',flip:'M4 9h13l-3-3M20 15H7l3 3',timer:'M12 8v5l3 2M9 3h6M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16',shuf:'M4 7h4l8 10h4M4 17h4l3-4M13 11l3-4h4M18 5l2 2-2 2M18 15l2 2-2 2',rep:'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4',tabs:'M5 5h14v14H5z',folder:'M3 6h7l2 3h9v10H3z',file:'M6 3h8l4 4v14H6zM14 3v4h4',img:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4',vid:'M4 6h12v12H4zM16 10l5-3v10l-5-3',mus:'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',doc:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',dl:'M12 4v11M7 11l5 5 5-5M5 20h14',go:'M5 12h14M13 6l6 6-6 6',inn:'M7 7l10 10M17 17H9M17 17V9',out:'M17 7L7 17M7 17h8M7 17V9',miss:'M17 7L7 17M7 7h8M7 7v8',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'};
 const AP={tab:{},iv:0,num:'',th:null,cm:'Photo',cal:null,fi:'All',mu:{pl:false,t:84,i:0,iv:0},ni:-1,tm:{left:300,run:false,end:0},sw:{t:0,run:false,s:0,laps:[]}};
 const ACT={},APUI={},APINIT={},TAB={};
 const apMsg=m=>typeof toast==='function'?toast(m):0;
@@ -1978,7 +2001,11 @@ tabbed('Phone','Phone',ib('x',AI.search,'Search'),['Keypad','Recents','Contacts'
 ]);
 const pshow=()=>{const n=$('pnum');n.textContent=AP.num;n.style.fontSize=AP.num.length>13?'26px':AP.num.length>10?'32px':'';n.parentNode.classList.toggle('empty',!AP.num)};
 ACT.key=b=>{if(AP.num.length<16)AP.num+=b.dataset.k;pshow();if(!still)$('pnum').animate([{scale:1.06},{scale:1}],{duration:260,easing:'cubic-bezier(.34,1.56,.64,1)'})};
-ACT.del=()=>{AP.num=AP.num.slice(0,-1);pshow()};
+const delOne=()=>{AP.num=AP.num.slice(0,-1);pshow()};
+ACT.del=()=>{if(AP.dheld){AP.dheld=0;return}delOne()};
+// hold the delete key to erase continuously
+$('appview').addEventListener('pointerdown',e=>{if(!e.target.closest('.ap-dback'))return;clearTimeout(AP.dh);AP.dh=setTimeout(()=>{AP.dheld=1;clearInterval(AP.dhi);AP.dhi=setInterval(()=>{delOne();if(!AP.num)clearInterval(AP.dhi)},55)},420)});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(AP.dh);clearInterval(AP.dhi);setTimeout(()=>AP.dheld=0,60)},true));
 ACT.call=()=>apMsg(AP.num?`Calling ${AP.num}…`:'Enter a number first');
 ACT.dial=b=>apMsg(`Calling ${b.dataset.n}…`);
 
@@ -1989,7 +2016,7 @@ APUI.Messages=()=>{AP.th=null;return `<div class="ap">${msgHome()}</div><button 
 const fab=v=>$$('.ap-fab',$('appview')).forEach(f=>f.style.display=v?'':'none');
 ACT.newmsg=()=>apMsg('New conversation');
 ACT.th=b=>{AP.th=+b.dataset.i;const t=TH[AP.th];t.u=0;const ap=$('appview').querySelector('.ap');
- ap.innerHTML=`<div class="ap-top">${ib('thb',AI.back,'Back')}<h1 style="font-size:24px!important;flex:1;margin-left:12px!important">${t.n}</h1>${ib('x',AI.phone,'Call')}</div><div class="ap-body" id="apb">${t.m.map(([w,x])=>`<div class="ap-bub${w==='me'?' me':''}">${esc(x)}</div>`).join('')}</div><div class="ap-compose"><input id="minp" placeholder="Message" autocomplete="off"><button class="ap-send" data-a="send" aria-label="Send">${ico(AI.send)}</button></div>`;
+ ap.innerHTML=`<div class="ap-top">${ib('thb',AI.back,'Back')}<h1 style="font-size:24px!important;flex:1;margin-left:12px!important">${t.n}</h1>${ib('x',AI.phone,'Call')}</div><div class="ap-body" id="apb">${t.m.map(([w,x])=>`<div class="ap-bub${w==='me'?' me':''}">${esc(x)}</div>`).join('')}</div><div class="ap-compose"><input id="minp" placeholder="Message" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button class="ap-send" data-a="send" data-keep aria-label="Send">${ico(AI.send)}</button></div>`;
  fab(0);$('apb').scrollTop=1e5;pop($('apb'))};
 ACT.thb=()=>{AP.th=null;const ap=$('appview').querySelector('.ap');ap.innerHTML=msgHome();fab(1);pop($('apb'))};
 function addBub(w,x){const b=document.createElement('div');b.className='ap-bub'+(w==='me'?' me':'');b.textContent=x;$('apb').append(b);TH[AP.th].m.push([w,x]);if(!still)b.animate([{scale:.6,opacity:0,transformOrigin:w==='me'?'100% 100%':'0 100%'},{scale:1,opacity:1,transformOrigin:w==='me'?'100% 100%':'0 100%'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)'});$('apb').scrollTop=1e5}
@@ -2136,7 +2163,7 @@ AP.notes=[{t:'ROM to-do',b:'Finish QS polish\nPort xpeng device tree\nTest 60 Hz
 const RAD=['30px 10px 30px 10px','10px 30px 10px 30px','30px','10px 30px 30px 10px'];
 const notesInner=()=>`${hd('Notes',ib('x',AI.search,'Search'))}<div class="ap-body" id="apb"><div class="ap-notes">${AP.notes.map((n,i)=>`<button class="ap-note" style="--h:${n.h};border-radius:${RAD[i%4]}" data-a="nopen" data-i="${i}"><b>${esc(n.t||'Untitled')}</b><span>${esc(n.b)}</span></button>`).join('')}</div></div>`;
 APUI.Notes=()=>`<div class="ap">${notesInner()}</div><button class="ap-fab" data-a="nnew" aria-label="New note">${ico(AI.plus)}</button>`;
-function noteEd(i){AP.ni=i;const n=AP.notes[i]||{t:'',b:''};$('appview').querySelector('.ap').innerHTML=`<div class="ap-top">${ib('ndone',AI.back,'Save and close')}<div class="ap-r">${i>=0?ib('ndel',AI.trash,'Delete'):''}</div></div><div class="ap ap-ed" style="gap:6px"><input id="nt" placeholder="Title" value="${esc(n.t)}" autocomplete="off"><textarea id="nb" placeholder="Start typing…">${esc(n.b)}</textarea></div>`;fab(0);pop($('appview').querySelector('.ap'))}
+function noteEd(i){AP.ni=i;const n=AP.notes[i]||{t:'',b:''};$('appview').querySelector('.ap').innerHTML=`<div class="ap-top">${ib('ndone',AI.back,'Save and close')}<div class="ap-r">${i>=0?ib('ndel',AI.trash,'Delete'):''}</div></div><div class="ap ap-ed" style="gap:6px"><input id="nt" placeholder="Title" value="${esc(n.t)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><textarea id="nb" placeholder="Start typing…">${esc(n.b)}</textarea></div>`;fab(0);pop($('appview').querySelector('.ap'))}
 ACT.nopen=b=>noteEd(+b.dataset.i);ACT.nnew=()=>noteEd(-1);
 const noteBack=()=>{$('appview').querySelector('.ap').innerHTML=notesInner();fab(1);pop($('apb'))};
 ACT.ndone=()=>{const t=$('nt').value.trim(),b=$('nb').value.trim();if(t||b){if(AP.ni>=0)Object.assign(AP.notes[AP.ni],{t,b});else AP.notes.unshift({t,b,h:Math.floor(Math.random()*360)})}noteBack()};
@@ -2171,6 +2198,96 @@ $('appview').addEventListener('click',e=>{if(current==='Settings')return;const b
 $('appview').addEventListener('input',e=>{if(e.target.id==='mseek'){AP.mu.t=+e.target.value;muShow()}});
 $('appview').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='minp')ACT.send();else if(e.target.id==='bu')ACT.go()});
 
+// ===== System keyboard: replaces the Android one for every text field =====
+const KB={el:null,layer:'abc',shift:0,last:0,rep:0,repi:0,fail:0,chk:0,down:new Map()};
+const KBP=document.querySelector('.phone'),kbEl=document.createElement('div');
+kbEl.id='kb';kbEl.setAttribute('aria-hidden','true');
+kbEl.innerHTML='<div class="kb-bar"><span class="kb-grab"></span><button type="button" class="kb-hide" data-k="hide" tabindex="-1" aria-label="Hide keyboard"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="kb-keys"></div><div class="kb-pop"></div>';
+KBP.appendChild(kbEl);
+const kbIsTxt=e=>e&&e.tagName&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(range|checkbox|radio|button|submit|reset|file|color|date|time|hidden|image)$/i.test(e.type)));
+const kbCap=e=>e.tagName==='TEXTAREA'||e.getAttribute('autocapitalize')==='sentences';
+// stop the Android keyboard from opening: every text field gets inputmode="none"
+const kbPrep=r=>{if(kbIsTxt(r))r.setAttribute('inputmode','none');r.querySelectorAll&&r.querySelectorAll('input,textarea').forEach(e=>{if(kbIsTxt(e)){e.setAttribute('inputmode','none');e.setAttribute('autocorrect','off');e.setAttribute('spellcheck','false')}})};
+kbPrep(document.body);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)kbPrep(n)}))).observe(document.body,{childList:true,subtree:true});
+const KR={abc:[['q','w','e','r','t','y','u','i','o','p'],[.5,'a','s','d','f','g','h','j','k','l',.5],['⇧','z','x','c','v','b','n','m','⌫']],
+ '123':[['1','2','3','4','5','6','7','8','9','0'],['@','#','$','%','&','-','+','(',')'],['Lsym','*','"',"'",':',';','!','?','⌫']],
+ sym:[['~','`','|','•','√','π','÷','×','¶','∆'],['£','¥','€','¢','^','°','=','{','}'],['L123','\\','/','<','>','[',']','⌫']],
+ num:[['1','2','3'],['4','5','6'],['7','8','9'],[',','0','⌫']]};
+const KW={'⇧':1.5,'⌫':1.5,Lsym:1.5,L123:1.5,Labc:1.5,'L?123':1.5,space:4.2,enter:1.8};
+const KI={'⇧':'M12 4l7 8h-4v7H9v-7H5z','⌫':AI.del,enter:'M20 7v5a2 2 0 0 1-2 2H6M10 10l-4 4 4 4'};
+const kbHint=e=>({go:'Go',search:'Search',send:'Send',done:'Done',next:'Next'}[e&&e.getAttribute('enterkeyhint')]||'');
+function kbKeyHtml(k){
+ const w=KW[k]||1,st=`style="flex:${w}"`;
+ if(k==='space')return `<button type="button" class="kk" data-k="space" tabindex="-1" ${st}></button>`;
+ if(k==='enter'){const h=kbHint(KB.el);return `<button type="button" class="kk en" data-k="enter" tabindex="-1" ${st}>${h||`<svg viewBox="0 0 24 24"><path d="${KI.enter}"/></svg>`}</button>`}
+ if(KI[k])return `<button type="button" class="kk fn${k==='⇧'?(KB.shift===2?' lock':KB.shift?' on':''):''}" data-k="${k}" tabindex="-1" ${st}><svg viewBox="0 0 24 24"><path d="${KI[k]}"/></svg></button>`;
+ if(/^L/.test(k))return `<button type="button" class="kk fn" data-k="${k}" tabindex="-1" ${st}>${{Lsym:'#+=',L123:'123',Labc:'ABC','L?123':'?123'}[k]}</button>`;
+ const c=/^[a-z]$/.test(k);
+ return `<button type="button" class="kk" data-k="${k}"${c?' data-c="1"':''} tabindex="-1" ${st}>${c&&KB.shift?k.toUpperCase():k}</button>`;
+}
+function kbRender(){
+ const rows=KR[KB.layer].map(r=>[...r]);
+ rows.push(KB.layer==='num'?['enter']:[KB.layer==='abc'?'L?123':'Labc',',','space','.','enter']);
+ kbEl.querySelector('.kb-keys').innerHTML=rows.map(r=>`<div class="kr">${r.map(k=>typeof k==='number'?`<i style="flex:${k}"></i>`:kbKeyHtml(k)).join('')}</div>`).join('');
+}
+function kbCase(){
+ $$('.kk[data-c]',kbEl).forEach(b=>b.textContent=KB.shift?b.dataset.k.toUpperCase():b.dataset.k);
+ const sh=kbEl.querySelector('.kk[data-k="⇧"]');if(sh){sh.classList.toggle('lock',KB.shift===2);sh.classList.toggle('on',KB.shift===1)}
+}
+function kbAuto(){const e=KB.el;if(!e||KB.layer!=='abc'||KB.shift===2||!kbCap(e))return;const a=e.selectionStart;if(a==null)return;
+ const want=/(^|[.!?]\s+|\n)$/.test(e.value.slice(0,a))?1:0;if(KB.shift!==want){KB.shift=want;kbCase()}}
+function kbIns(t){const e=KB.el;if(!e)return;
+ if(e.maxLength>0&&e.value.length>=e.maxLength&&e.selectionStart===e.selectionEnd)return;
+ if(e.selectionStart==null)e.value+=t;else e.setRangeText(t,e.selectionStart,e.selectionEnd,'end');
+ e.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function kbBack(){const e=KB.el;if(!e)return;let a=e.selectionStart,b=e.selectionEnd;
+ if(a==null){e.value=e.value.slice(0,-1)}else{if(a===b){if(!a)return;a--}e.setRangeText('',a,b,'end')}
+ e.dispatchEvent(new Event('input',{bubbles:true}));kbAuto()}
+function kbEnter(){const e=KB.el;if(!e)return;
+ if(e.tagName==='TEXTAREA'){kbIns('\n');kbAuto();return}
+ const o={key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true};
+ e.dispatchEvent(new KeyboardEvent('keydown',o));e.dispatchEvent(new KeyboardEvent('keyup',o));
+ if(e.getAttribute('enterkeyhint')!=='send'&&KB.el===e)kbHide(true)}
+function kbKey(k,b){
+ if(k==='hide')return kbHide(true);
+ try{prefs.haptics&&navigator.vibrate?.(6)}catch(_){}
+ if(k==='⌫'){kbBack();clearTimeout(KB.rep);KB.rep=setTimeout(()=>{clearInterval(KB.repi);KB.repi=setInterval(kbBack,55)},420);return}
+ if(k==='⇧'){const n=performance.now();KB.shift=KB.shift===2?0:KB.shift===1&&n-KB.last<350?2:KB.shift?0:1;KB.last=n;kbCase();return}
+ if(/^L/.test(k)){KB.layer=k.slice(1)==='?123'?'123':k.slice(1);KB.shift=0;kbRender();kbAuto();return}
+ if(k==='enter')return kbEnter();
+ kbIns(k==='space'?' ':KB.shift&&/^[a-z]$/.test(k)?k.toUpperCase():k);
+ if(KB.shift===1)KB.shift=0,kbCase();
+ kbAuto();
+ if(k!=='space'&&b){const pop=kbEl.querySelector('.kb-pop'),r=b.getBoundingClientRect(),q=kbEl.getBoundingClientRect(),sc=q.width/kbEl.offsetWidth||1;
+  pop.textContent=b.textContent;pop.style.left=((r.left-q.left)/sc+r.width/sc/2-27)+'px';pop.style.top=((r.top-q.top)/sc-64)+'px';pop.classList.add('on')}
+}
+function kbRelease(){clearTimeout(KB.fail);clearTimeout(KB.rep);clearInterval(KB.repi);const it=[...KB.down.values()];KB.down.clear();
+ kbEl.querySelector('.kb-pop').classList.remove('on');setTimeout(()=>it.forEach(b=>b.classList.remove('pr')),90)}
+function kbShow(e){
+ const was=KB.el;KB.el=e;
+ KB.layer=/^(tel|number)$/.test(e.type)||/^(numeric|decimal|tel)$/.test(e.dataset.im||'')?'num':'abc';
+ KB.shift=0;kbRender();kbAuto();
+ kbEl.classList.add('on');KBP.classList.add('kb-open');
+ KBP.style.setProperty('--kbh',kbEl.offsetHeight+'px');
+ setTimeout(()=>{try{e.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}catch(_){}},60);
+ clearInterval(KB.chk);KB.chk=setInterval(()=>{const a=KB.el;if(!a||!a.isConnected||!a.offsetParent||document.activeElement!==a)kbHide()},350);
+}
+function kbHide(blur){
+ clearInterval(KB.chk);KB.el&&blur&&KB.el.blur&&KB.el.blur();
+ if(blur&&document.activeElement&&kbIsTxt(document.activeElement))document.activeElement.blur();
+ KB.el=null;kbEl.classList.remove('on');KBP.classList.remove('kb-open');
+}
+document.addEventListener('focusin',e=>{if(kbIsTxt(e.target)){e.target.setAttribute('inputmode','none');kbShow(e.target)}},true);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!kbIsTxt(document.activeElement))kbHide()},0),true);
+// keep focus when tapping the keyboard (and buttons flagged data-keep)
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-keep]'))e.preventDefault()},true);
+kbEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('.kk,.kb-hide');if(!b)return;
+ b.classList.add('pr');KB.down.set(e.pointerId,b);kbKey(b.dataset.k,b);clearTimeout(KB.fail);KB.fail=setTimeout(kbRelease,6000)});
+kbEl.addEventListener('mousedown',e=>e.preventDefault());
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,kbRelease,true));
+addEventListener('blur',kbRelease);
 function syncWifi(){
  const ic=$('icons'),w=ic.querySelector('.st-wifi'),sg=ic.querySelector('.st-signal'),on=prefs.wifi&&!prefs.air,was=!w.hasAttribute('data-off');
  w.toggleAttribute('data-off',!on);w.dataset.lv=on?4:0;
