@@ -42,8 +42,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent)}
 .card header .icon{width:40px;height:40px;border-radius:15px}
 .card header .icon svg{width:20px;height:20px}
 .preview{flex:1;min-height:0;overflow:hidden;border-radius:32px;background:var(--surf);padding:22px;display:flex;flex-direction:column;gap:8px}
-.preview i,#appview i{display:block;height:64px;flex-shrink:0;background:#ffffff0d;border-radius:8px}
-.preview i:first-of-type,#appview i:first-of-type{border-radius:24px 24px 8px 8px}
+.preview i,#appview>i{display:block;height:64px;flex-shrink:0;background:#ffffff0d;border-radius:8px}
+.preview i:first-of-type,#appview>i:first-of-type{border-radius:24px 24px 8px 8px}
 #clear{align-self:center;height:54px;padding:0 32px;border-radius:30px;background:var(--accent);color:var(--ink);transition:border-radius .3s var(--spring)}
 #clear:active{border-radius:14px}
 #empty{text-align:center;font-size:18px}
@@ -591,6 +591,7 @@ button.ap-card:active{scale:.98;border-radius:22px}
 /* files */
 .ap-store{background:var(--surf);border-radius:30px;padding:18px;display:flex;flex-direction:column;gap:12px;flex:none}
 .ap-bar{height:16px;border-radius:8px;background:#ffffff14;display:flex;gap:3px;overflow:hidden}.ap-bar i{display:block;height:100%;background:hsl(var(--h) 50% 70%);border-radius:4px;transform-origin:left;animation:apgrow .8s var(--spring) backwards}
+.ap-bar i:first-child{border-radius:8px 4px 4px 8px}.ap-bar i:last-child{border-radius:4px 8px 8px 4px}
 @keyframes apgrow{from{transform:scaleX(0)}}
 .ap-fi{width:44px;height:44px;border-radius:15px;background:#ffffff12;color:var(--accent);display:grid;place-items:center;flex:none}
 /* music */
@@ -2057,7 +2058,7 @@ ACT.day=b=>{AP.cal.sel=+b.dataset.d;$('apb').innerHTML=calBody()};
 // ---------- Files ----------
 const FI=[['DCIM','Folder · 1,248 items','folder','Images'],['Pictures','Folder · 312 items','folder','Images'],['Movies','Folder · 41 items','vid','Videos'],['Music','Folder · 186 items','mus','Audio'],['Documents','Folder · 58 items','doc','Docs'],['Download','Folder · 87 items','dl','Downloads'],['StratosUI_beta.zip','1.2 GB · Today','file','Downloads'],['screen_rec.mp4','84 MB · Yesterday','vid','Videos'],['notes.pdf','2.1 MB · Mon','doc','Docs'],['ROMs','Folder · 23 items','folder','All']];
 const filesList=()=>FI.filter(f=>AP.fi==='All'||f[3]===AP.fi).map(([n,m,i])=>card(`<span class="ap-fi">${ico(AI[i])}</span>`,[n,m],'','button','data-a="open" data-n="'+n+'"')).join('');
-APUI.Files=()=>`<div class="ap">${hd('Files',ib('x',AI.search,'Search'))}<div class="ap-body" id="apb"><div class="ap-store"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:700 26px 'Space Grotesk'">91 GB</b><small>of 128 GB · 71% used</small></div><div class="ap-bar">${[[31,200],[22,330],[14,150],[4,40]].map(([w,h])=>`<i style="width:${w}%;--h:${h}"></i>`).join('')}</div><div style="display:flex;gap:14px;flex-wrap:wrap"><small>● Apps</small><small>● Media</small><small>● System</small><small>● Other</small></div></div><div class="ap-chips" id="fch" style="padding:10px 0 4px">${['All','Images','Videos','Audio','Docs','Downloads'].map(c=>`<button class="ap-chip" data-a="fchip" data-c="${c}" aria-pressed="${c===AP.fi}">${c}</button>`).join('')}</div><div id="fl2" style="display:flex;flex-direction:column;gap:6px">${filesList()}</div></div></div>`;
+APUI.Files=()=>`<div class="ap">${hd('Files',ib('x',AI.search,'Search'))}<div class="ap-body" id="apb"><div class="ap-store"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:700 26px 'Space Grotesk'">91 GB</b><small>of 128 GB · 71% used</small></div><div class="ap-bar">${[[31,200],[22,330],[14,150],[4,40]].map(([w,h])=>`<i style="width:${w}%;--h:${h}"></i>`).join('')}</div><div style="display:flex;gap:14px;flex-wrap:wrap"><small><b style="color:hsl(200 50% 70%);font-size:11px">●</b> Apps</small><small><b style="color:hsl(330 50% 70%);font-size:11px">●</b> Media</small><small><b style="color:hsl(150 50% 70%);font-size:11px">●</b> System</small><small><b style="color:hsl(40 50% 70%);font-size:11px">●</b> Other</small></div></div><div class="ap-chips" id="fch" style="padding:10px 0 4px">${['All','Images','Videos','Audio','Docs','Downloads'].map(c=>`<button class="ap-chip" data-a="fchip" data-c="${c}" aria-pressed="${c===AP.fi}">${c}</button>`).join('')}</div><div id="fl2" style="display:flex;flex-direction:column;gap:6px">${filesList()}</div></div></div>`;
 ACT.fchip=b=>{AP.fi=b.dataset.c;$$('#fch .ap-chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fl2').innerHTML=filesList();pop($('fl2'))};
 ACT.open=b=>apMsg(`Opening ${b.dataset.n}…`);
 
