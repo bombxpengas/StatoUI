@@ -165,6 +165,7 @@ button.item:active{border-radius:34px;scale:.97}
 .phone{isolation:isolate}
 .dock{margin-top:22px;background:#ffffff14;backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%)}
 #recents{padding:44px 16px 40px;justify-content:flex-start;gap:12px}
+#recents{background:#0a0f1480;backdrop-filter:blur(32px) saturate(150%) brightness(.8);-webkit-backdrop-filter:blur(32px) saturate(150%) brightness(.8)}
 #recents h2{font:700 30px 'Space Grotesk',sans-serif;margin:8px 4px 0}
 #cards{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:250px;gap:12px;align-content:start;overflow:hidden auto;padding:4px 0;touch-action:pan-y}
 .card{flex:none;min-width:0;min-height:0;touch-action:pan-y;background:var(--surf);border-radius:30px;padding:10px;transition:border-radius .35s var(--spring)}
@@ -587,7 +588,7 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 .ap-bar i:first-child{border-radius:8px 4px 4px 8px}.ap-bar i:last-child{border-radius:4px 8px 8px 4px}
 .ap-viz{align-self:center;width:300px;height:300px;max-width:100%;flex:none}
 /* system keyboard */
-#kb{position:absolute;left:0;right:0;bottom:0;z-index:55;padding:6px 6px 0;background:#161C22;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px #0009,inset 0 1px #ffffff14;touch-action:none;user-select:none;-webkit-user-select:none;transform:translateY(104%);visibility:hidden;transition:transform .5s var(--spring),visibility 0s .5s}
+#kb{position:absolute;left:0;right:0;bottom:0;z-index:55;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 6px 0;background:#161C22;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px #0009,inset 0 1px #ffffff14;touch-action:none;user-select:none;-webkit-user-select:none;transform:translateY(104%);visibility:hidden;transition:transform .5s var(--spring),visibility 0s .5s}
 #kb.on{transform:none;visibility:visible;transition:transform .5s var(--spring),visibility 0s}
 .kb-top{position:relative;height:44px;margin:0 2px 6px}
 .kb-top>div{position:absolute;inset:0;display:flex;align-items:center;gap:2px;opacity:0;visibility:hidden;translate:0 8px;transition:opacity .18s,translate .4s var(--spring),visibility 0s .18s}
@@ -606,7 +607,8 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 .kb-cur .kb-t{flex:1}
 .kb-clip .kb-t,.kb-cur .kb-t.x{flex:none}
 .kb-nav{position:relative;height:30px;display:flex;align-items:center;justify-content:center}
-.kb-pill{width:108px;height:4px;border-radius:2px;background:#ffffff40}
+.kb-pill{display:none;width:64px;height:4px;border-radius:2px;background:#ffffff66}
+#kb.float .kb-pill{display:block}
 .kb-hide{position:absolute;right:10px;top:0;width:52px;height:30px;border-radius:15px;display:grid;place-items:center;color:#94A3B8;transition:border-radius .3s var(--spring),background .15s}
 .kb-hide.pr{border-radius:8px;background:#ffffff14}
 .kb-hide svg,.kk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -621,12 +623,19 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 .kk.pr{border-radius:25px;scale:.92;background:var(--accent);color:var(--ink)}
 .kb-pop{position:absolute;width:54px;height:62px;display:grid;place-items:center;font:700 28px 'Space Grotesk',sans-serif;background:var(--accent);color:var(--ink);border-radius:22px;pointer-events:none;opacity:0;scale:.6;transition:opacity .08s,scale .28s var(--spring)}
 .kb-pop.on{opacity:1;scale:1}
+#kb>*:not(.kb-pop):not(.kb-side){flex:none}
+#kb.float{justify-content:flex-start}
+.kk{transition:border-radius .3s var(--spring),scale .3s var(--spring),background .15s,color .15s,opacity .2s}
+#kb.spdrag .kr:last-child .kk{overflow:hidden;white-space:nowrap}
+#kb.spdrag .kr:not(:last-child) .kk{opacity:.45}
+#kb.spdrag .kk[data-k="space"]{background:var(--accent);color:var(--ink);border-radius:25px}
+
 #kb[data-m="set"] .kb-setbar{opacity:1;visibility:visible;translate:0 0;transition:opacity .18s,translate .4s var(--spring),visibility 0s}
 .kb-setbar b{flex:1;padding-left:12px;font:700 17px 'Space Grotesk',sans-serif;color:var(--text)}
-.kb-menu{display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 2px 8px;align-content:start;overflow-y:auto;scrollbar-width:none}
+.kb-menu{display:none;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(54px,1fr);gap:8px;padding:0 2px 8px;overflow-y:auto;scrollbar-width:none;box-sizing:border-box}
 #kb.menu .kb-keys{display:none}#kb.menu .kb-menu{display:grid;animation:kbmenu .4s var(--spring)}
 @keyframes kbmenu{from{opacity:0;translate:0 14px}}
-.kb-o{min-height:76px;padding:8px 6px;text-align:center;line-height:1.2;min-width:0;border-radius:22px;background:var(--surf);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px 'Plus Jakarta Sans',sans-serif;transition:border-radius .35s var(--spring),background .2s,color .2s,scale .3s var(--spring)}
+.kb-o{min-height:0;overflow:hidden;padding:6px;text-align:center;line-height:1.2;min-width:0;border-radius:22px;background:var(--surf);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px 'Plus Jakarta Sans',sans-serif;transition:border-radius .35s var(--spring),background .2s,color .2s,scale .3s var(--spring)}
 .kb-o svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;margin-bottom:2px}
 .kb-o small{font-size:10.5px;font-weight:600;color:#94A3B8;pointer-events:none}
 .kb-o.on{background:var(--accent);color:var(--ink);border-radius:32px}.kb-o.on small{color:inherit;opacity:.7}
@@ -644,7 +653,7 @@ button.ap-card.pr{scale:.98;border-radius:22px}
 #kb.float .kk{height:calc(var(--kh,50px)*.8);font-size:17px;border-radius:12px}
 #kb.float .kr{gap:4px;margin-bottom:5px}
 #kb.float .kb-top{height:38px;margin-bottom:2px}#kb.float .kb-t{height:36px;min-width:38px}
-#kb.float .kb-o{min-height:64px;border-radius:18px;font-size:11px}
+#kb.float .kb-o{border-radius:18px;font-size:11px}
 #kb.float .kb-nav{cursor:grab;touch-action:none}#kb.float .kb-pill{width:64px;background:#ffffff66}
 #kb.emo .kk:not(.fn):not(.en){font-size:24px}
 #kb.float .kb-t[data-k="o:float"]{background:var(--accent);color:var(--ink)}
@@ -2428,7 +2437,7 @@ const KBP=document.querySelector('.phone'),kbEl=document.createElement('div');
 kbEl.id='kb';kbEl.setAttribute('aria-hidden','true');
 const KTI={emoji:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01',clip:'M9 3.5h6v3H9zM9 5H6v15.5h12V5h-3M9 11h6M9 15h4',cur:'M12 5v14M10 5h4M10 19h4M7 12H2.5M4.5 10l-2 2 2 2M17 12h4.5M19.5 10l2 2-2 2',set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',x:'M6 6l12 12M18 6L6 18',wl:'M11 7l-5 5 5 5M18 7l-5 5 5 5',l:'M14 6l-6 6 6 6',r:'M10 6l6 6-6 6',wr:'M6 7l5 5-5 5M13 7l5 5-5 5',swap:'M7 7h13l-3-3M17 17H4l3 3',float:'M3 9h18v11H3zM9 5.5h6',grid:'M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z',full:'M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5'};
 const ktb=(k,d,l,c='')=>`<button type="button" class="kb-t${c}" data-k="${k}" tabindex="-1" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${KTI[d]}"/></svg></button>`;
-kbEl.innerHTML='<div class="kb-top"><div class="kb-tools">'+ktb('o:float','float','Floating')+ktb('t:clip','clip','Clipboard')+ktb('t:cur','cur','Text editing')+ktb('t:set','set','Keyboard settings')+'</div><div class="kb-sug">'+ktb('t:tools','grid','Show tools',' tg')+'<button type="button" class="kb-t" data-k="s:0" tabindex="-1"></button><button type="button" class="kb-t best" data-k="s:1" tabindex="-1"></button><button type="button" class="kb-t" data-k="s:2" tabindex="-1"></button></div><div class="kb-clip"></div><div class="kb-cur">'+ktb('m:wl','wl','Previous word')+ktb('m:l','l','Left')+ktb('m:r','r','Right')+ktb('m:wr','wr','Next word')+ktb('t:x','x','Close',' x')+'</div><div class="kb-setbar"><b>Keyboard settings</b>'+ktb('t:x','x','Close')+'</div></div><div class="kb-keys"></div><div class="kb-menu"></div><div class="kb-side">'+ktb('o:swap','swap','Switch side')+ktb('o:one','full','Full width')+'</div><div class="kb-nav"><span class="kb-pill"></span><button type="button" class="kb-hide" data-k="hide" tabindex="-1" aria-label="Hide keyboard"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="kb-pop"></div>';
+kbEl.innerHTML='<div class="kb-top"><div class="kb-tools">'+ktb('o:float','float','Floating')+ktb('t:clip','clip','Clipboard')+ktb('t:set','set','Keyboard settings')+'</div><div class="kb-sug">'+ktb('t:tools','grid','Show tools',' tg')+'<button type="button" class="kb-t" data-k="s:0" tabindex="-1"></button><button type="button" class="kb-t best" data-k="s:1" tabindex="-1"></button><button type="button" class="kb-t" data-k="s:2" tabindex="-1"></button></div><div class="kb-clip"></div><div class="kb-cur">'+ktb('m:wl','wl','Previous word')+ktb('m:l','l','Left')+ktb('m:r','r','Right')+ktb('m:wr','wr','Next word')+ktb('t:x','x','Close',' x')+'</div><div class="kb-setbar"><b>Keyboard settings</b>'+ktb('t:x','x','Close')+'</div></div><div class="kb-keys"></div><div class="kb-menu"></div><div class="kb-side">'+ktb('o:swap','swap','Switch side')+ktb('o:one','full','Full width')+'</div><div class="kb-nav"><span class="kb-pill"></span><button type="button" class="kb-hide" data-k="hide" tabindex="-1" aria-label="Hide keyboard"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="kb-pop"></div>';
 kbEl.dataset.m='tools';
 KBP.appendChild(kbEl);
 const kbIsTxt=e=>e&&e.tagName&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(range|checkbox|radio|button|submit|reset|file|color|date|time|hidden|image)$/i.test(e.type)));
@@ -2457,7 +2466,7 @@ function kbKeyHtml(k){
 }
 function kbRender(){
  const rows=KR[KB.layer].map(r=>[...r]);
- rows.push(KB.layer==='num'?['enter']:KB.layer==='emo'?['Labc',',','space','.','enter']:[KB.layer==='abc'?'L?123':'Labc',',','Lemo','space','.','enter']);kbEl.classList.toggle('emo',KB.layer==='emo');
+ rows.push(KB.layer==='num'?['enter']:KB.layer==='emo'?['Labc',',','space','.','enter']:[KB.layer==='abc'?'L?123':'Labc',',','Lemo','space','.','enter']);kbEl.classList.toggle('emo',KB.layer==='emo');SPB.d=null;SPB.x=SPB.v=0;SPB.g=null;if(KBB.raf){cancelAnimationFrame(KBB.raf);KBB.raf=0;KBB.done=null}if(KBD.raf){cancelAnimationFrame(KBD.raf);KBD.raf=0;KBD.done=null}
  kbEl.querySelector('.kb-keys').innerHTML=rows.map(r=>`<div class="kr">${r.map(k=>typeof k==='number'?`<i style="flex:${k}"></i>`:kbKeyHtml(k)).join('')}</div>`).join('');
  if(KS.num&&KB.layer==='abc'){kbEl.querySelector('.kb-keys').insertAdjacentHTML('afterbegin','<div class="kr">'+[...'1234567890'].map(k=>kbKeyHtml(k)).join('')+'</div>')}
 }
@@ -2506,8 +2515,8 @@ function kbTool(t){
  kbEl.classList.remove('menu');
  if(t==='tools'){KB.pin=1;kbEl.dataset.m='tools';return}
  if(t==='x'){kbEl.dataset.m='tools';KB.pin=0;kbSug();return}
- if(t==='emoji'){KB.layer=KB.layer==='emo'?'abc':'emo';KB.shift=0;kbRender();kbAuto();return}
- if(t==='set'){const h=kbEl.querySelector('.kb-keys').offsetHeight;ksMenu();kbEl.querySelector('.kb-menu').style.minHeight=h+'px';kbEl.classList.add('menu')}
+ if(t==='emoji'){kbSwap(KB.layer==='emo'?'abc':'emo');return}
+ if(t==='set'){const h=kbEl.querySelector('.kb-keys').offsetHeight;ksMenu();const m=kbEl.querySelector('.kb-menu');m.style.minHeight='';m.style.height=h+'px';KB.mh={y:h,v:0,t:h};kbEl.classList.add('menu')}
  if(t==='clip'){kbEl.querySelector('.kb-clip').innerHTML=KCLIPS.map((x,i)=>`<button type="button" class="kb-chip" data-k="c:${i}" tabindex="-1">${esc(x)}</button>`).join('')+ktb('t:x','x','Close');}
  kbEl.dataset.m=t;kbApply();
 }
@@ -2528,21 +2537,140 @@ function kbApply(){
   if(KB.el)KBP.style.setProperty('--kbh',KS.float?'0px':kbEl.offsetHeight+'px')});
 }
 function kbOpt(k){
+ const menu=kbEl.classList.contains('menu');
  if(k==='float'){KS.float=KS.float?0:1;if(KS.float)KS.one=''}
  else if(k==='one'){KS.one=KS.one?'':'r';if(KS.one)KS.float=0}
  else if(k==='swap'){KS.one=KS.one==='r'?'l':'r'}
  else if(k==='h'){KS.h=(KS.h+1)%3}
  else KS[k]=KS[k]?0:1;
  if(k==='num')kbRender();
- if(kbEl.classList.contains('menu')){const ks=kbEl.querySelector('.kb-keys');ksMenu();if(k==='h'||k==='num'){c0()}}
- function c0(){kbEl.classList.remove('menu');const h=kbEl.querySelector('.kb-keys').offsetHeight;kbEl.classList.add('menu');kbEl.querySelector('.kb-menu').style.minHeight=h+'px'}
  kbApply();
+ if(menu){ksMenu();if(k==='h'||k==='num'){
+  kbEl.classList.remove('menu');const h=kbEl.querySelector('.kb-keys').offsetHeight;kbEl.classList.add('menu');
+  kbMenuSpring(h)}}
+}
+// bottom row: keys spring from their old widths to the new ones (enter grows smoothly when the emoji key leaves);
+// a key that disappears stays as an empty ghost that springs to zero width, one that appears springs out of zero
+const KBB={raf:0,done:null},KBD={raf:0,done:null};
+// delete key persists across layers: it keeps its look (no pop, no cross-fade copy) and springs from its old
+// width (and row, when the number row changes the row count) into the new one; the other keys flex around it
+function kbBsSpring(k,o){
+ if(KBD.raf){cancelAnimationFrame(KBD.raf);KBD.raf=0;KBD.done&&KBD.done()}
+ const f=k.style.flex,w1=k.offsetWidth,dy=o.y-k.offsetTop;if(Math.abs(w1-o.w)<.5&&Math.abs(dy)<.5)return;
+ let x=0,v=0,last=performance.now();
+ const set=p=>{k.style.flex=`0 1 ${Math.max(0,o.w+(w1-o.w)*p).toFixed(2)}px`;k.style.transform=dy?`translateY(${(dy*(1-p)).toFixed(2)}px)`:''};
+ KBD.done=()=>{k.style.flex=f;k.style.transform='';KBD.done=null};set(0);
+ const step=now=>{const dt=Math.min(.032,(now-last)/1000||.016);last=now;const n=Math.ceil(dt/.006),h=dt/n;
+  for(let i=0;i<n;i++){const a=-380*(x-1)-14*v;v+=a*h;x+=v*h}
+  if(Math.abs(x-1)<.002&&Math.abs(v)<.02){KBD.raf=0;KBD.done&&KBD.done();return}
+  set(x);KBD.raf=requestAnimationFrame(step)};
+ KBD.raf=requestAnimationFrame(step);
+}
+function kbBotFinish(){if(KBB.raf){cancelAnimationFrame(KBB.raf);KBB.raf=0;KBB.done&&KBB.done()}}
+function kbBotSpring(row,old,order,id){
+ if(!row)return;const ks=[...row.children].filter(k=>k.classList.contains('kk'));
+ const cur=new Set(ks.map(k=>id(k.dataset.k||'')));const ghosts=[];
+ order.forEach(([n,w],i)=>{if(cur.has(n))return;const g=document.createElement('i');g.className='kk';g.style.cssText='opacity:.5;pointer-events:none';
+  const nextOld=order.slice(i+1).map(o=>o[0]).find(x=>cur.has(x)),ref=ks.find(k=>id(k.dataset.k||'')===nextOld);row.insertBefore(g,ref||null);ghosts.push([g,w])});
+ const items=[...ks.map(k=>[k,old.has(id(k.dataset.k||''))?old.get(id(k.dataset.k||'')):0,k.style.flex]),...ghosts.map(([g,w])=>[g,w,null])];
+ // target widths = natural layout without ghosts
+ ghosts.forEach(([g])=>g.style.display='none');const tgt=new Map(items.map(([k])=>[k,k.offsetWidth||0]));ghosts.forEach(([g])=>g.style.display='');
+ const gap=parseFloat(getComputedStyle(row).columnGap)||0;
+ // widths are allowed to overshoot (enter visibly grows past its size and recoils); a vanishing/appearing key
+ // also folds its gap away, so the row total stays exact and nothing snaps when the ghost is removed
+ const set=p=>items.forEach(([k,w0])=>{const w1=tgt.get(k)||0,w=w0+(w1-w0)*p,ref=Math.max(w0,w1)||1;
+  k.style.flex=`0 1 ${Math.max(0,w).toFixed(2)}px`;k.style.minWidth='0';
+  k.style.marginLeft=(w0===0||w1===0)?(Math.min(0,w)-gap*(1-Math.max(0,Math.min(1,w/ref)))).toFixed(2)+'px':''});
+ let x=0,v=0,last=performance.now();set(0);
+ KBB.done=()=>{items.forEach(([k,,f])=>{if(f===null)k.remove();else{k.style.flex=f||'';k.style.minWidth='';k.style.marginLeft=''}});KBB.done=null};
+ const step=now=>{const dt=Math.min(.032,(now-last)/1000||.016);last=now;const n=Math.ceil(dt/.006),h=dt/n;
+  for(let i=0;i<n;i++){const a=-380*(x-1)-14*v;v+=a*h;x+=v*h}
+  if(Math.abs(x-1)<.002&&Math.abs(v)<.02){KBB.raf=0;KBB.done&&KBB.done();return}
+  set(x);KBB.raf=requestAnimationFrame(step)};
+ KBB.raf=requestAnimationFrame(step);
+}
+// layer switch (letters / ?123 / emoji): keys area springs to its new height, new keys pop in with a stagger
+function kbSwap(l){
+ const ks=kbEl.querySelector('.kb-keys'),S=KB.lh||(KB.lh={y:0,v:0,raf:0}),h0=S.raf?S.y:ks.offsetHeight,anim=!still&&!kbEl.classList.contains('menu');
+ // snapshot: old upper rows (cross-fade overlay, so the area never goes blank) + old bottom-row widths
+ let ghost=null;const id=k=>/^L/.test(k)&&k!=='Lemo'?'Lx':k,old=new Map(),order=[];
+ if(anim){kbBotFinish();ghost=ks.cloneNode(true);ghost.lastElementChild?.remove();ghost.removeAttribute('class');ghost.querySelectorAll('[style*="opacity"]').forEach(e=>e.style.opacity='');
+  Object.assign(ghost.style,{position:'absolute',left:ks.offsetLeft+'px',top:ks.offsetTop+'px',width:ks.offsetWidth+'px',height:'auto',pointerEvents:'none',zIndex:2,overflow:'visible'});
+  const ob=[...ks.querySelectorAll('.kr:not(:last-child) [data-k="⌫"]')][0];if(ob){KB.bs0={w:ob.offsetWidth,y:ob.offsetTop};const gb=ghost.querySelector('[data-k="⌫"]');if(gb)gb.style.visibility='hidden'}else KB.bs0=null;
+  const br=ks.lastElementChild;[...br.children].forEach(k=>{const n=id(k.dataset.k||'');old.set(n,k.offsetWidth);order.push([n,k.offsetWidth])})}
+ ks.style.height='';KB.layer=l;KB.shift=0;kbRender();kbAuto();
+ if(!anim)return;
+ const h1=ks.offsetHeight;
+ kbEl.appendChild(ghost);
+ ghost.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.94)'}],{duration:170,easing:'ease-out',fill:'forwards'}).onfinish=()=>ghost.remove();
+ const rows=[...ks.querySelectorAll('.kr')];
+ const nb=KB.bs0&&rows.slice(0,-1).map(r=>r.querySelector('[data-k="⌫"]')).find(Boolean);
+ rows.slice(0,-1).forEach((r,ri)=>[...r.querySelectorAll('.kk')].filter(k=>k!==nb).forEach((k,ci)=>k.animate([{opacity:0,transform:'translateY(8px) scale(.7)'},{opacity:1,transform:'none'}],
+  {duration:460,delay:40+ri*35+ci*12,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'})));
+ kbBotSpring(rows[rows.length-1],old,order,id);
+ if(nb)kbBsSpring(nb,KB.bs0);
+ if(Math.abs(h1-h0)<1&&!S.raf)return;
+ S.y=h0;S.t=h1;ks.style.overflow='hidden';ks.style.height=h0+'px';if(S.raf)return;
+ let last=performance.now();
+ const step=now=>{const dt=Math.min(.032,(now-last)/1000||.016);last=now;const n=Math.ceil(dt/.006),h=dt/n;
+  for(let i=0;i<n;i++){const a=-420*(S.y-S.t)-15*S.v;S.v+=a*h;S.y+=S.v*h}
+  if(Math.abs(S.y-S.t)<.3&&Math.abs(S.v)<2){S.y=S.t;S.v=0}
+  ks.style.height=S.y.toFixed(2)+'px';
+  if(KB.el&&!KS.float)KBP.style.setProperty('--kbh',kbEl.offsetHeight+'px');
+  if(S.y===S.t&&!S.v){S.raf=0;ks.style.height='';ks.style.overflow=''}else S.raf=requestAnimationFrame(step)};
+ S.raf=requestAnimationFrame(step);
+}
+// spring the settings panel to the new keyboard height right away: overshoot, recoil, settle
+function kbMenuSpring(h1){
+ const m=kbEl.querySelector('.kb-menu'),S=KB.mh||(KB.mh={y:m.offsetHeight,v:0});S.t=h1;
+ if(still){S.y=h1;S.v=0;m.style.height=h1+'px';return}
+ if(S.raf)return;let last=performance.now();
+ const step=now=>{const dt=Math.min(.032,(now-last)/1000||.016);last=now;const n=Math.ceil(dt/.006),h=dt/n;
+  for(let i=0;i<n;i++){const a=-420*(S.y-S.t)-15*S.v;S.v+=a*h;S.y+=S.v*h}
+  if(Math.abs(S.y-S.t)<.3&&Math.abs(S.v)<2){S.y=S.t;S.v=0}
+  m.style.height=S.y.toFixed(2)+'px';
+  if(KB.el&&!KS.float)KBP.style.setProperty('--kbh',kbEl.offsetHeight+'px');
+  S.raf=S.y===S.t&&!S.v?0:requestAnimationFrame(step)};
+ S.raf=requestAnimationFrame(step);
 }
 // drag the floating keyboard by its bottom bar
 let kbDrag=null;
 document.addEventListener('pointermove',e=>{if(!kbDrag)return;const d=kbDrag,sc=d.sc,W=KBP.offsetWidth,H=KBP.offsetHeight;
  KS.pos=[Math.max(4,Math.min(W-kbEl.offsetWidth-4,d.x+(e.clientX-d.cx)/sc)),Math.max(30,Math.min(H-kbEl.offsetHeight-4,d.y+(e.clientY-d.cy)/sc))];
  kbEl.style.setProperty('--fx',KS.pos[0]+'px');kbEl.style.setProperty('--fy',KS.pos[1]+'px')},true);
+// space bar: drag it with the finger to move the cursor. It squashes the keys on one side and stretches
+// the other until they push back (rubber-band limit), then wobbles home on release like the drawer tabs slider.
+const SPB={x:0,v:0,t:0,raf:0,d:null,g:null};
+function spGeo(b){const row=b.parentElement,ks=[...row.children].filter(k=>k.classList.contains('kk')),i=ks.indexOf(b);
+ const fs=k=>parseFloat(getComputedStyle(k).fontSize),L=ks.slice(0,i).map(k=>[k,k.offsetWidth,fs(k),k.style.flex]),R=ks.slice(i+1).map(k=>[k,k.offsetWidth,fs(k),k.style.flex]),sum=a=>a.reduce((t,[,w])=>t+w,0);
+ const wl=sum(L),wr=sum(R);return{b,bf:b.style.flex,bw:b.offsetWidth,L,R,wl,wr,lim:[Math.max(6,wl*.34),Math.max(6,wr*.34)]}}
+// neighbours change real width (not scale), so their labels and icons never get distorted
+function spRender(){const g=SPB.g;if(!g)return;const x=SPB.x;
+ g.b.style.flex=`0 0 ${g.bw}px`;g.b.style.transform=`scale(${(1+Math.min(.04,Math.abs(SPB.v)/12000)).toFixed(3)},${(1-Math.min(.07,Math.abs(SPB.v)/9000)-(SPB.d?.03:0)).toFixed(3)})`;
+ const sl=g.wl?(g.wl+x)/g.wl:1,sr=g.wr?(g.wr-x)/g.wr:1;
+ const fz=(f,s)=>s<1?(f*(.5+.5*s)).toFixed(2)+'px':''; // labels ease down in size as the key narrows
+ g.L.forEach(([k,w,f])=>{k.style.flex=`0 0 ${(w*sl).toFixed(2)}px`;k.style.minWidth='0';k.style.fontSize=fz(f,sl)});
+ g.R.forEach(([k,w,f])=>{k.style.flex=`0 0 ${(w*sr).toFixed(2)}px`;k.style.minWidth='0';k.style.fontSize=fz(f,sr)})}
+// restore each key's own flex weight from the layout (?123 1.5, space 4.2, enter 1.8…)
+function spClear(){const g=SPB.g;if(!g)return;[[g.b,0,0,g.bf],...g.L,...g.R].forEach(([k,,,f])=>{k.style.transform='';k.style.flex=f||'';k.style.minWidth='';k.style.fontSize=''});SPB.g=null}
+function spStep(now){const dt=Math.min(.032,(now-SPB.last)/1000||.016);SPB.last=now;const n=Math.ceil(dt/.006),h=dt/n,d=SPB.d;
+ for(let i=0;i<n;i++){const a=d?-1300*(SPB.x-SPB.t)-70*SPB.v:-230*SPB.x-11*SPB.v;SPB.v+=a*h;SPB.x+=SPB.v*h}
+ if(!d&&Math.abs(SPB.x)<.15&&Math.abs(SPB.v)<3){SPB.x=0;SPB.v=0}
+ spRender();
+ if(d||SPB.x||SPB.v)SPB.raf=requestAnimationFrame(spStep);else{SPB.raf=0;spClear()}}
+const spKick=()=>{if(!SPB.raf){SPB.last=performance.now();SPB.raf=requestAnimationFrame(spStep)}};
+const spSoft=(dx,g)=>{const m=dx<0?g.lim[0]:g.lim[1],a=Math.abs(dx);return Math.sign(dx)*m*(1-Math.exp(-a/m))};
+function spDown(e,b){const r=KBP.getBoundingClientRect();if(!SPB.g||SPB.g.b!==b){spClear();SPB.g=spGeo(b)}
+ SPB.d={id:e.pointerId,x:e.clientX,st:0,mv:0,b,sc:r.width/KBP.offsetWidth||1,x0:SPB.x};SPB.t=SPB.x;b.classList.add('pr');if(!still)spKick()}
+document.addEventListener('pointermove',e=>{const p=SPB.d;if(!p||e.pointerId!==p.id)return;const dx=(e.clientX-p.x)/p.sc;
+ if(!p.mv&&Math.abs(dx)>8){p.mv=1;kbEl.classList.add('spdrag')}
+ SPB.t=spSoft(p.x0+dx,SPB.g);
+ if(!p.mv)return;const n=Math.trunc((Math.abs(dx)-8)/11)*Math.sign(dx);
+ while(p.st<n){kbMove('r');p.st++;try{KS.hap&&prefs.haptics&&navigator.vibrate?.(3)}catch(_){}}
+ while(p.st>n){kbMove('l');p.st--;try{KS.hap&&prefs.haptics&&navigator.vibrate?.(3)}catch(_){}}},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>{const p=SPB.d;if(!p||e.pointerId!==p.id)return;SPB.d=null;kbEl.classList.remove('spdrag');p.b.classList.remove('pr');
+ if(still){SPB.x=0;SPB.v=0;spClear()}else spKick();
+ if(!p.mv&&e.type==='pointerup')kbKey('space',p.b);else{KB.pin=0;kbSug();kbAuto()}},true));
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(kbDrag){kbDrag=null;kbEl.classList.remove('drag')}},true));
 function kbKey(k,b){
  if(k==='hide')return kbHide(true);
@@ -2550,7 +2678,7 @@ function kbKey(k,b){
  try{KS.hap&&prefs.haptics&&navigator.vibrate?.(6)}catch(_){}
  if(k==='⌫'){kbBack();clearTimeout(KB.rep);KB.rep=setTimeout(()=>{clearInterval(KB.repi);KB.repi=setInterval(kbBack,55)},420);return}
  if(k==='⇧'){const n=performance.now();KB.shift=KB.shift===2?0:KB.shift===1&&n-KB.last<350?2:KB.shift?0:1;KB.last=n;kbCase();return}
- if(/^L/.test(k)){KB.layer=k.slice(1)==='?123'?'123':k.slice(1);KB.shift=0;kbRender();kbAuto();return}
+ if(/^L/.test(k)){kbSwap(k.slice(1)==='?123'?'123':k.slice(1));return}
  if(k==='enter')return kbEnter();
  if(k==='space'&&KS.dsp&&KB.el){const e=KB.el,a=e.selectionStart;if(a>=2&&a===e.selectionEnd&&e.value[a-1]===' '&&/[\p{L}\p{N}\p{Extended_Pictographic})"']/u.test(e.value[a-2])){e.setRangeText('. ',a-1,a,'end');e.dispatchEvent(new Event('input',{bubbles:true}));kbAuto();return}}
  kbIns(k==='space'?' ':KB.shift&&/^[a-z]$/.test(k)?k.toUpperCase():k);
@@ -2582,6 +2710,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closes
 kbEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
  if(KS.float&&e.target.closest('.kb-nav')&&!e.target.closest('.kb-hide')){const r=KBP.getBoundingClientRect();kbDrag={cx:e.clientX,cy:e.clientY,x:KS.pos?KS.pos[0]:kbEl.offsetLeft,y:KS.pos?KS.pos[1]:kbEl.offsetTop,sc:r.width/KBP.offsetWidth||1};kbEl.classList.add('drag');return}
  const b=e.target.closest('.kk,.kb-hide,.kb-t,.kb-chip,.kb-o');if(!b)return;
+ if(b.dataset.k==='space'){spDown(e,b);return}
  b.classList.add('pr');KB.down.set(e.pointerId,b);kbKey(b.dataset.k,b);clearTimeout(KB.fail);KB.fail=setTimeout(kbRelease,6000)});
 document.addEventListener('input',e=>{if(e.target===KB.el){KB.pin=0;kbSug()}},true);
 kbEl.addEventListener('mousedown',e=>e.preventDefault());
