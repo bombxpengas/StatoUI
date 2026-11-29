@@ -2080,12 +2080,49 @@ const callInner=()=>{const c=AP.call;if(!c)return'';const nm=c.n||c.p;
  return `<div class="pc-top"><small>Stratos Mobile · 5G</small><b id="pcs"></b></div>`+(c.dt?`<div class="pc-dt"><h3>${esc(nm)}</h3><output id="pcd">${esc(c.d)}</output><div class="ap-pad">${padHTML('dk')}</div></div>`:`<div class="pc-mid"><div class="pc-av${c.st==='ring'?' ring':''}" style="--h:${hue(nm)}"><i></i><i></i><span>${c.n?esc(c.n[0]):ico(AI.phone)}</span></div><h2>${esc(nm)}</h2><small>${c.n?esc(c.p):'Unknown number'}</small></div>`)+`<div class="pc-acts">${CB.map(([k,l,d])=>`<button class="pc-b" data-a="ctog" data-k="${k}" aria-pressed="${!!c[k]}">${ico(d)}${l}</button>`).join('')}</div><button class="pc-end" data-a="cend" aria-label="End call">${ico(AI.phone)}</button>`};
 const pctick=()=>{const c=AP.call,e=$('pcs');if(!c||!e)return;e.textContent=c.st==='ring'?'Calling…':c.hold?'On hold':pt((Date.now()-c.t0)/1000)};
 const callRender=()=>{const e=$('pcall');if(!e)return;e.innerHTML=callInner();pctick()};
+
+// Call avatar: while ringing it morphs through the boot-animation shapes; on answer it springs into the cookie
+const PCM={raf:0,ans:0,r:null,rot:0,ck:null};
+const PCN=120,PCT=[...Array(PCN)].map((_,j)=>j/PCN*Math.PI*2);
+const pcSup=(t,a,b,p)=>(Math.abs(Math.cos(t)/a)**p+Math.abs(Math.sin(t)/b)**p)**(-1/p);
+const PCS=[t=>1+.085*Math.cos(8*t),t=>pcSup(t,.94,.94,4),t=>1+.17*Math.cos(4*t),t=>pcSup(t,1.18,.74,3.2),t=>1+.065*Math.cos(12*t),t=>1+.09*Math.cos(5*t)];
+function pcCookie(el){ // sample the --cookie polygon as radii (in %) at PCT angles
+ if(PCM.ck)return PCM.ck;
+ const pts=(getComputedStyle(el).getPropertyValue('--cookie').match(/[\d.]+%\s+[\d.]+%/g)||[]).map(q=>{const[x,y]=q.split(/\s+/).map(parseFloat);let a=Math.atan2(y-50,x-50);if(a<0)a+=Math.PI*2;return[a,Math.hypot(x-50,y-50)]}).sort((p,q)=>p[0]-q[0]);
+ if(pts.length<8)return null;
+ const at=t=>{let i=pts.findIndex(p=>p[0]>t);const a=pts[(i<0?pts.length:i)-1]||pts[pts.length-1],b=pts[i<0?0:i];let da=b[0]-a[0];if(da<=0)da+=Math.PI*2;let dt=t-a[0];if(dt<0)dt+=Math.PI*2;return a[1]+(b[1]-a[1])*dt/da};
+ return PCM.ck=PCT.map(at);
+}
+const pcPoly=(r,rot)=>'polygon('+r.map((v,j)=>(50+v*Math.cos(PCT[j]+rot)).toFixed(2)+'% '+(50+v*Math.sin(PCT[j]+rot)).toFixed(2)+'%').join(',')+')';
+function pcmLoop(now){
+ PCM.raf=0;const c=AP.call;if(!c)return;
+ const sp=document.querySelector('#pcall .pc-av span'),rings=document.querySelectorAll('#pcall .pc-av i');
+ if(c.st==='ring'){
+  const u=now/700,i=Math.floor(u)%6,x=u%1,k=1-Math.exp(-7*x)*Math.cos(10*x)*(1-x**3);
+  PCM.rot=(Math.floor(u)+k)*Math.PI/3;PCM.r=PCT.map(t=>42*(PCS[i](t)*(1-k)+PCS[(i+1)%6](t)*k));
+  if(sp){const p=pcPoly(PCM.r,PCM.rot);sp.style.clipPath=p;sp.style.scale='';rings.forEach(e=>e.style.clipPath=p)}
+  PCM.raf=requestAnimationFrame(pcmLoop);return;
+ }
+ // answered: bouncy settle into the cookie, landing on one of its 8-fold rotations
+ const ck=sp&&pcCookie(sp);
+ if(!PCM.ans){if(!PCM.r||!ck){if(sp){sp.style.clipPath='';sp.style.scale=''}return}
+  const q=Math.PI/4;PCM.ans={t0:now,r0:PCM.r,a0:PCM.rot,a1:Math.ceil((PCM.rot+.35)/q)*q}}
+ const A=PCM.ans,T=(now-A.t0)/1000;
+ if(!sp)return;
+ const k=1-Math.exp(-6*T)*Math.cos(15*T);                     // spring with overshoot
+ const s=1+.13*Math.exp(-4.2*T)*Math.sin(13*T);               // jelly pop
+ const r=A.r0.map((v,j)=>Math.min(50,v+(ck[j]-v)*k)),rot=A.a0+(A.a1-A.a0)*k;
+ if(T>1.4){sp.style.clipPath='';sp.style.scale='';return}       // hand back to the CSS cookie
+ sp.style.clipPath=pcPoly(r,rot);sp.style.scale=s.toFixed(4);
+ PCM.raf=requestAnimationFrame(pcmLoop);
+}
+const pcmKick=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cancelAnimationFrame(PCM.raf);PCM.raf=requestAnimationFrame(pcmLoop)};
 function startCall(n,p){
  if(AP.call)return;if(AP.dpOpen)ACT.dpclose();
  AP.call={n,p,st:'ring',t0:0,mute:0,spk:0,hold:0,rec:0,dt:0,d:''};
- callRender();$('pcall').classList.add('on');
+ callRender();$('pcall').classList.add('on');PCM.ans=0;PCM.r=null;pcmKick();
  clearInterval(AP.cv);AP.cv=setInterval(pctick,250);clearTimeout(AP.cr);
- AP.cr=setTimeout(()=>{if(AP.call){AP.call.st='on';AP.call.t0=Date.now();callRender()}},2400+Math.random()*1200);
+ AP.cr=setTimeout(()=>{if(AP.call){AP.call.st='on';AP.call.t0=Date.now();callRender();pcmKick()}},2400+Math.random()*1200);
 }
 ACT.psearch=()=>{AP.ps=1;fab(0);const ap=$('appview').querySelector('.ap');
  ap.innerHTML=`<div class="ap-top ap-ps">${ib('psx',AI.back,'Close search')}<div class="ap-url">${ico(AI.search)}<input id="psi" placeholder="Search contacts" autocomplete="off" enterkeyhint="search"><button class="ap-pcl" data-a="pscl" data-keep aria-label="Clear">${ico('M6 6l12 12M18 6L6 18')}</button></div></div><div class="ap-body" id="apb"></div>`;
@@ -2102,7 +2139,7 @@ $('appview').addEventListener('input',e=>{if(e.target.id==='psi')psres(e.target.
 const pshow=()=>{const n=$('pnum');if(!n)return;n.textContent=AP.num;n.style.fontSize=AP.num.length>13?'24px':AP.num.length>10?'28px':'';n.parentNode.classList.toggle('empty',!AP.num);
  const d=pdg(AP.num),m=d?pmatch(AP.num):[],box=$('dpm');box.innerHTML=m.map(c=>pcard(c,d)).join('')||(d?'<small class="dp-none">No matching contacts</small>':'');box.classList.toggle('on',!!d)};
 APUI.Phone=()=>{AP.ps=0;AP.dpOpen=0;return `<div class="ap">${phInner()}</div><button class="ap-fab l" id="dpf" data-a="dpopen" aria-label="Keypad">${ico(PKP)}</button>${dpHTML()}<div id="pcall"${AP.call?' class="on"':''} role="dialog" aria-label="Call">${callInner()}</div>`};
-APINIT.Phone=()=>{pshow();if(AP.call){clearInterval(AP.cv);AP.cv=setInterval(pctick,250);pctick()}};
+APINIT.Phone=()=>{pshow();if(AP.call){if(AP.call.st==='ring')pcmKick();clearInterval(AP.cv);AP.cv=setInterval(pctick,250);pctick()}};
 ACT.dpopen=()=>{AP.dpOpen=1;$('dp').classList.add('on');$('dps').classList.add('on');$('dpf').classList.add('gone');pshow()};
 ACT.dpclose=()=>{AP.dpOpen=0;$('dp').classList.remove('on');$('dps').classList.remove('on');$('dpf').classList.remove('gone')};
 ACT.key=b=>{if(AP.num.length<16)AP.num+=b.dataset.k;pshow();if(!still)$('pnum').animate([{scale:1.06},{scale:1}],{duration:260,easing:'cubic-bezier(.34,1.56,.64,1)'})};
@@ -2114,7 +2151,7 @@ $('appview').addEventListener('pointerdown',e=>{if(!e.target.closest('.ap-dback'
 ACT.call=()=>{if(!AP.num)return apMsg('Enter a number first');const d=pdg(AP.num),m=CT.find(c=>pdg(c.p)===d||pdg(c.p).slice(2)===d);startCall(m?m.n:'',m?m.p:AP.num)};
 ACT.dial=b=>{const n=b.dataset.n,c=CT.find(x=>x.n===n),isN=/^\+?\d/.test(n);startCall(c?c.n:isN?'':n,c?c.p:isN?n:'+55 11 95555-0199')};
 ACT.calln=b=>startCall('',b.dataset.p);
-ACT.ctog=b=>{const c=AP.call,k=b.dataset.k;if(!c)return;if(k==='add')return apMsg('Add call');if(k==='dt'){c.dt=!c.dt;callRender();return}c[k]=!c[k];b.setAttribute('aria-pressed',!!c[k]);pctick()};
+ACT.ctog=b=>{const c=AP.call,k=b.dataset.k;if(!c)return;if(k==='add')return apMsg('Add call');if(k==='dt'){c.dt=!c.dt;callRender();pcmKick();return}c[k]=!c[k];b.setAttribute('aria-pressed',!!c[k]);pctick()};
 ACT.dk=b=>{const c=AP.call;if(!c)return;c.d=(c.d+b.dataset.k).slice(-14);$('pcd').textContent=c.d};
 ACT.cend=()=>{const c=AP.call;if(!c)return;clearInterval(AP.cv);clearTimeout(AP.cr);
  const dur=c.st==='on'?(Date.now()-c.t0)/1000:0,el=$('pcall');AP.call=null;
